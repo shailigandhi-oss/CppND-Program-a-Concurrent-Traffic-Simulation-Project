@@ -1,3 +1,8 @@
+/**
+ * @file TrafficLight.h
+ * @brief Traffic light with message queue for phase changes and waitForGreen.
+ */
+
 #ifndef TRAFFICLIGHT_H
 #define TRAFFICLIGHT_H
 
@@ -9,61 +14,66 @@
 // forward declarations to avoid include cycle
 class Vehicle;
 
-
-// TODO: FP.3 Define a class „MessageQueue“ which has the public methods send and receive. 
-// Send should take an rvalue reference of type TrafficLightPhase whereas receive should return this type. 
-// Also, the class should define an std::dequeue called _queue, which stores objects of type TrafficLightPhase. 
-// Also, there should be an std::condition_variable as well as an std::mutex as private members. 
-
+/**
+ * @class MessageQueue
+ * @tparam T Type of messages in the queue.
+ * @brief Thread-safe message queue with send/receive; used for traffic light phase updates.
+ */
 template <class T>
 class MessageQueue
 {
 public:
-
-void send(T &&msg);
-T receive();
-void clear();
+    /** @param msg Message to send (moved). */
+    void send(T &&msg);
+    /** @return Next message from the queue (blocks until available). */
+    T receive();
+    /** @brief Clears the queue. */
+    void clear();
 
 private:
-    std::deque<T> _queue;
-    std::condition_variable _condition;
-    std::mutex _mutex;
+    std::deque<T> _queue;            /**< Stored messages. */
+    std::condition_variable _condition; /**< Signaled when a message is available. */
+    std::mutex _mutex;               /**< Protects _queue. */
 };
 
-
+/**
+ * @enum TrafficLightPhase
+ * @brief Current phase of a traffic light.
+ */
 enum class TrafficLightPhase
 {
-    red,
-    green
+    red,   /**< Red phase – vehicles must wait. */
+    green  /**< Green phase – vehicles may proceed. */
 };
-// TODO: FP.1 : Define a class „TrafficLight“ which is a child class of TrafficObject. 
-// The class shall have the public methods „void waitForGreen()“ and „void simulate()“ 
-// as well as „TrafficLightPhase getCurrentPhase()“, where TrafficLightPhase is an enum that 
-// can be either „red“ or „green“. Also, add the private method „void cycleThroughPhases()“. 
-// Furthermore, there shall be the private member _currentPhase which can take „red“ or „green“ as its value. 
 
+/**
+ * @class TrafficLight
+ * @brief Traffic light that cycles red/green and notifies waiters via a message queue.
+ *
+ * simulate() runs cycleThroughPhases() in a thread. waitForGreen() blocks until
+ * the next green phase is sent through the message queue.
+ */
 class TrafficLight : public TrafficObject
 {
 public:
+    /** @brief Default constructor. */
     TrafficLight();
+    /** @brief Destructor. */
     ~TrafficLight();
 
+    /** @brief Blocks until the light turns green (uses message queue). */
     void waitForGreen();
+    /** @brief Starts the phase-cycling thread. */
     void simulate();
+    /** @return Current phase (red or green). */
     TrafficLightPhase getCurrentPhase();
 
 private:
+    /** @brief Infinite loop: cycle red/green and send phases to message queue. */
     void cycleThroughPhases();
 
-    TrafficLightPhase _currentPhase;
-    MessageQueue<TrafficLightPhase> _msgQueue;
-
-
-    // TODO: FP.4b : create a private member of type MessageQueue for messages of type TrafficLightPhase 
-    // and use it within the infinite loop to push each new TrafficLightPhase into it by calling 
-    // send in conjunction with move semantics.
-
-   
+    TrafficLightPhase _currentPhase;              /**< Current red/green state. */
+    MessageQueue<TrafficLightPhase> _msgQueue;    /**< Queue of phase updates for waitForGreen(). */
 };
 
 #endif

@@ -1,3 +1,11 @@
+/**
+ * @file TrafficSimulator-Final.cpp
+ * @brief Main entry point and city setup for the concurrent traffic simulation.
+ *
+ * Creates Paris or NYC map (intersections, streets, vehicles), runs simulation
+ * threads, and launches the Graphics visualization/video output.
+ */
+
 #include <iostream>
 #include <thread>
 #include <vector>
@@ -8,8 +16,14 @@
 #include "Intersection.h"
 #include "Graphics.h"
 
-
-// Paris
+/**
+ * @brief Creates traffic objects for the Paris map layout.
+ * @param streets Output vector of streets.
+ * @param intersections Output vector of intersections.
+ * @param vehicles Output vector of vehicles.
+ * @param filename Output: path to Paris background image.
+ * @param nVehicles Number of vehicles to create.
+ */
 void createTrafficObjects_Paris(std::vector<std::shared_ptr<Street>> &streets, std::vector<std::shared_ptr<Intersection>> &intersections, std::vector<std::shared_ptr<Vehicle>> &vehicles, std::string &filename, int nVehicles)
 {
     // assign filename of corresponding city map
@@ -51,7 +65,14 @@ void createTrafficObjects_Paris(std::vector<std::shared_ptr<Street>> &streets, s
     }
 }
 
-// NYC
+/**
+ * @brief Creates traffic objects for the NYC map layout.
+ * @param streets Output vector of streets.
+ * @param intersections Output vector of intersections.
+ * @param vehicles Output vector of vehicles.
+ * @param filename Output: path to NYC background image.
+ * @param nVehicles Number of vehicles to create.
+ */
 void createTrafficObjects_NYC(std::vector<std::shared_ptr<Street>> &streets, std::vector<std::shared_ptr<Intersection>> &intersections, std::vector<std::shared_ptr<Vehicle>> &vehicles, std::string &filename, int nVehicles)
 {
     // assign filename of corresponding city map
@@ -109,7 +130,12 @@ void createTrafficObjects_NYC(std::vector<std::shared_ptr<Street>> &streets, std
     }
 }
 
-/* Main function */
+/**
+ * @brief Main entry point: parses options, builds city, runs simulation and graphics.
+ * @param argc Argument count.
+ * @param argv Options: --city (paris|nyc), --output, --duration, --vehicles, --help.
+ * @return 0 on success.
+ */
 int main(int argc, char* argv[])
 {
     /* PART 1 : Set up traffic objects */
